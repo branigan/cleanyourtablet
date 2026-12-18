@@ -1,0 +1,8 @@
+build/
+# Per-tablet backups from tools/backup.sh: package lists, settings, getprop.
+backup/
+shots/
+# Publish APKs as GitHub release assets, not in the repository.
+*.apk
+*.idsig
+.DS_Store

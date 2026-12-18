@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Gestures</string>
+    <string name="description">Bottom gesture bar: swipe up to go home and sideways to switch apps. It remembers which apps you open so you can go back to them. When you leave an app with a gesture it captures the screen, for the slide animation and a small picture of that app in the app switcher. The pictures stay in memory only, are never saved or sent, and are gone after a restart. It does not read screen content.</string>
+</resources>
