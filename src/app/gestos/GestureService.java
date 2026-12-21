@@ -2,7 +2,12 @@ package app.gestos;
 
 import android.accessibilityservice.AccessibilityService;
 import android.animation.LayoutTransition;
+import android.app.ActivityManager;
 import android.app.KeyguardManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
@@ -21,6 +26,7 @@ import android.hardware.HardwareBuffer;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.Process;
 import android.graphics.drawable.GradientDrawable;
 import android.os.SystemClock;
 import android.text.TextUtils;
@@ -75,6 +81,55 @@ public class GestureService extends AccessibilityService {
         registerReceiver(lockWatcher, new IntentFilter(Intent.ACTION_SCREEN_OFF),
                 Context.RECEIVER_NOT_EXPORTED);
         syncWithLock();
+
+        // A Fire OS update can switch the Amazon launcher back on; no app can switch it off
+        // without adb, so tell the user. Checked now (covers reboots) and on every package change.
+        IntentFilter pkgs = new IntentFilter(Intent.ACTION_PACKAGE_CHANGED);
+        pkgs.addAction(Intent.ACTION_PACKAGE_REPLACED);
+        pkgs.addAction(Intent.ACTION_PACKAGE_ADDED);
+        pkgs.addDataScheme("package");
+        registerReceiver(launcherWatcher, pkgs, Context.RECEIVER_NOT_EXPORTED);
+        checkAmazonLauncher();
+    }
+
+    private static final String AMAZON_LAUNCHER = "com.amazon.firelauncher";
+
+    private final BroadcastReceiver launcherWatcher = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context c, Intent i) {
+            Uri data = i.getData();
+            if (data != null && AMAZON_LAUNCHER.equals(data.getSchemeSpecificPart())) checkAmazonLauncher();
+        }
+    };
+
+    private void checkAmazonLauncher() {
+        NotificationManager nm = getSystemService(NotificationManager.class);
+        int state;
+        try {
+            state = getPackageManager().getApplicationEnabledSetting(AMAZON_LAUNCHER);
+        } catch (IllegalArgumentException notInstalled) {
+            nm.cancel(1);
+            return;
+        }
+        boolean off = state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+                || state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER;
+        if (off) {
+            nm.cancel(1);
+            return;
+        }
+        nm.createNotificationChannel(new NotificationChannel("launcher", getString(R.string.launcher_channel),
+                NotificationManager.IMPORTANCE_DEFAULT));
+        String cmd = "adb shell pm disable-user --user " + Process.myUid() / 100000 + " " + AMAZON_LAUNCHER;
+        Intent info = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.fromParts("package", AMAZON_LAUNCHER, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        nm.notify(1, new Notification.Builder(this, "launcher")
+                .setSmallIcon(android.R.drawable.stat_sys_warning)
+                .setContentTitle(getString(R.string.launcher_title))
+                .setContentText(getString(R.string.launcher_text))
+                .setStyle(new Notification.BigTextStyle().bigText(
+                        getString(R.string.launcher_long, cmd)))
+                .setContentIntent(PendingIntent.getActivity(this, 0, info, PendingIntent.FLAG_IMMUTABLE))
+                .build());
     }
 
     // Held in a field: SharedPreferences keeps listeners only weakly.
@@ -304,8 +359,9 @@ public class GestureService extends AccessibilityService {
     private void keepThumb(String app, Bitmap shot) {
         if (shot == null) return;
         if (app != null) {
-            // A third of the size: ~0.5 MB a picture instead of ~4 MB, and the RAM here is tight.
-            Bitmap full = shot.copy(Bitmap.Config.ARGB_8888, false);
+            // A third of the size, 2 bytes a pixel (no alpha needed): ~0.25 MB a picture instead of
+            // ~4 MB, and the RAM here is tight. Smaller than 1/3 looks blurry on the ~340 px cards.
+            Bitmap full = shot.copy(Bitmap.Config.RGB_565, false);
             thumbs.put(app, Bitmap.createScaledBitmap(full, full.getWidth() / 3, full.getHeight() / 3, true));
             full.recycle();
             thumbs.keySet().retainAll(history.apps()); // forget apps that fell out of the history
@@ -465,8 +521,14 @@ public class GestureService extends AccessibilityService {
         LinearLayout column = new LinearLayout(this);
         column.setOrientation(LinearLayout.VERTICAL);
         column.setGravity(Gravity.CENTER_HORIZONTAL);
+        // Only the total: Android hides other apps' memory from apps (zeros since Android 10).
+        ActivityManager.MemoryInfo mem = new ActivityManager.MemoryInfo();
+        getSystemService(ActivityManager.class).getMemoryInfo(mem);
+        long freeMb = mem.availMem >> 20;
+        column.addView(text(getString(R.string.free_ram,
+                freeMb, mem.totalMem / (double) (1L << 30)), freeMb < 400 ? 0xFFFF6B6B : 0x99FFFFFF));
         if (row.getChildCount() == 0) {
-            column.addView(text("No recent apps", 0xFFFFFFFF));
+            column.addView(text(getString(R.string.no_recents), 0xFFFFFFFF));
         } else {
             HorizontalScrollView scroll = new HorizontalScrollView(this);
             scroll.setFillViewport(true); // centres the row when the cards fit
@@ -474,8 +536,8 @@ public class GestureService extends AccessibilityService {
             scroll.addView(row);
             column.addView(scroll, new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-            column.addView(text("Swipe up to remove \u00b7 Hold for App info", 0x99FFFFFF));
-            TextView clear = text("Clear all", 0xFFFFFFFF);
+            column.addView(text(getString(R.string.recents_hint), 0x99FFFFFF));
+            TextView clear = text(getString(R.string.clear_all), 0xFFFFFFFF);
             GradientDrawable pill = new GradientDrawable();
             pill.setColor(0x33FFFFFF);
             pill.setCornerRadius(20 * d);
@@ -575,6 +637,7 @@ public class GestureService extends AccessibilityService {
         Tuning.prefs(this).unregisterOnSharedPreferenceChangeListener(onTuning);
         if (strip != null) {
             unregisterReceiver(lockWatcher);
+            unregisterReceiver(launcherWatcher);
             getSystemService(WindowManager.class).removeView(strip);
         }
         super.onDestroy();

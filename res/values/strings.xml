@@ -1,5 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- English (default). Spanish in values-es; add a values-xx folder for another language. -->
 <resources>
     <string name="app_name">Gestures</string>
     <string name="description">Bottom gesture bar: swipe up to go home and sideways to switch apps. It remembers which apps you open so you can go back to them. When you leave an app with a gesture it captures the screen, for the slide animation and a small picture of that app in the app switcher. The pictures stay in memory only, are never saved or sent, and are gone after a restart. It does not read screen content.</string>
+
+    <string name="free_ram">Free RAM: %1$d MB of %2$.1f GB</string>
+    <string name="no_recents">No recent apps</string>
+    <string name="recents_hint">Swipe up to remove from the list\nTo close an app fully and free its RAM: hold its card, then Force stop</string>
+    <string name="clear_all">Clear all</string>
+
+    <string name="launcher_channel">Amazon launcher is back</string>
+    <string name="launcher_title">The Amazon launcher is on again</string>
+    <string name="launcher_text">An update turned it back on. Turn it off from a computer.</string>
+    <string name="launcher_long">An update turned it back on, and it uses RAM again. Connect the tablet to a computer and run:\n%1$s</string>
+
+    <string name="reset">Reset to defaults</string>
+    <string name="tune_strip">Bottom strip height</string>
+    <string name="tune_swipe">Shortest swipe that counts</string>
+    <string name="tune_hold">Rest before lifting to open recent apps</string>
+    <string name="tune_session">Time to keep walking back through apps</string>
+    <string name="tune_slide">App switch slide duration</string>
 </resources>

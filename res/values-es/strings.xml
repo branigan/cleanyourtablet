@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Gestos</string>
+    <string name="description">Barra de gestos inferior: desliza hacia arriba para ir al inicio y de lado para cambiar de app. Recuerda qué apps abres para que puedas volver a ellas. Al salir de una app con un gesto captura la pantalla, para la animación de deslizamiento y una imagen pequeña de esa app en el selector de apps. Las imágenes solo están en memoria: nunca se guardan ni se envían, y desaparecen al reiniciar. No lee el contenido de la pantalla.</string>
+
+    <string name="free_ram">RAM libre: %1$d MB de %2$.1f GB</string>
+    <string name="no_recents">No hay apps recientes</string>
+    <string name="recents_hint">Desliza hacia arriba para quitarla de la lista\nPara cerrarla del todo y liberar RAM: mantén pulsada la tarjeta → Forzar detención</string>
+    <string name="clear_all">Borrar todo</string>
+
+    <string name="launcher_channel">El launcher de Amazon ha vuelto</string>
+    <string name="launcher_title">El launcher de Amazon está activo otra vez</string>
+    <string name="launcher_text">Una actualización lo ha vuelto a activar. Desactívalo desde un ordenador.</string>
+    <string name="launcher_long">Una actualización lo ha vuelto a activar y vuelve a gastar RAM. Conecta la tablet a un ordenador y ejecuta:\n%1$s</string>
+
+    <string name="reset">Restablecer valores</string>
+    <string name="tune_strip">Altura de la barra inferior</string>
+    <string name="tune_swipe">Deslizamiento mínimo que cuenta</string>
+    <string name="tune_hold">Pausa antes de soltar para abrir las apps recientes</string>
+    <string name="tune_session">Tiempo para seguir volviendo atrás entre apps</string>
+    <string name="tune_slide">Duración del deslizamiento al cambiar de app</string>
+</resources>

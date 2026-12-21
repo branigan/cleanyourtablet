@@ -13,6 +13,8 @@ adb get-state >/dev/null || { echo "No tablet found: enable USB debugging and ru
 # Fire tablets with profiles run apps as a secondary user (often 10), not 0.
 U=$(adb shell am get-current-user | tr -d '\r')
 adb install -r --user "$U" "$APK"
+# For the "Amazon launcher is on again" warning.
+adb shell pm grant --user "$U" app.gestos android.permission.POST_NOTIFICATIONS
 
 CUR=$(adb shell settings --user "$U" get secure enabled_accessibility_services | tr -d '\r')
 # The other services, without Gestures: Android may write it short (app.gestos/.GestureService).

@@ -1,8 +1,10 @@
 # CleanYourTablet
 
-**Your Fire tablet, minus the Fire launcher.**
+**English** · [Español](README.es.md)
 
-Swap the ad-filled Fire launcher on an Amazon Fire tablet for the launcher you like, keep
+**Your Alexa tablet, minus the Alexa launcher.**
+
+Swap the ad-filled Alexa launcher on an Amazon Alexa tablet for the launcher you like, keep
 iPad-style gesture navigation with the small **Gestures** app, and strip out the Amazon apps you
 never use. No root, nothing permanent, and a one-line restore.
 
@@ -23,15 +25,15 @@ Not affiliated with Amazon.
 
 ## How it works
 
-Fire tablets have the same debug bridge (adb) as any Android device. Turn on USB debugging once
+Alexa tablets have the same debug bridge (adb) as any Android device. Turn on USB debugging once
 and the rest is standard Android tooling:
 
 | Step | What happens |
 |---|---|
 | **Back up** | The installed and disabled packages, the Home app and settings, with `tools/backup.sh`. |
 | **New launcher** | Lawnchair (or another one) installed and made the Home app. |
-| **Gestures** | Installed and enabled first: on Fire tablets the Fire launcher draws the navigation, so it has to be replaced before the launcher goes. |
-| **Disable** | The Fire launcher, with `pm disable-user`. |
+| **Gestures** | Installed and enabled first: on Alexa tablets the Alexa launcher draws the navigation, so it has to be replaced before the launcher goes. |
+| **Disable** | The Alexa launcher, with `pm disable-user`. |
 | **Clean up** | The lock-screen ads and the Amazon apps you tick, removed for your user only. |
 
 Removing an app for your user leaves the system copy in place, so `tools/restore.sh` can bring back
@@ -56,7 +58,7 @@ accessibility-list handling live.
 
 ## What you get
 
-- **Your launcher as Home,** with the Fire launcher out of memory. On the test tablet it alone took
+- **Your launcher as Home,** with the Alexa launcher out of memory. On the test tablet it alone took
   about 235 MB of 3 GB.
 - **iPad-style gestures** on a thin bottom strip:
 
@@ -68,9 +70,14 @@ accessibility-list handling live.
   | Swipe right to left | Next app, slides off to the left |
 
   The pill on the strip follows your finger and turns blue when releasing will open recent apps.
+  Recent apps also shows the free RAM ("Free RAM: 758 MB of 3.4 GB"), in red below 400 MB: time to
+  force-stop a heavy app.
 - **No lock-screen ads,** and your own lock-screen wallpaper back.
 - **No Amazon apps you did not ask for:** Prime Video, Music, Audible, Shopping, Alexa, Kids… only
   the ones you tick.
+- **A lighter keyboard, if you want it:** [HeliBoard](https://github.com/HeliBorg/HeliBoard), open
+  source with Spanish and 17 other dictionaries built in. On the test tablet it used about 75 MB
+  against 167 MB for the Amazon keyboard.
 
 ## Supported tablets
 
@@ -80,8 +87,8 @@ Gestures needs **Android 14 or newer** (API 34). Check yours with
 | Tablet | Status |
 |---|---|
 | Fire HD 8, codename ATROWI (Fire OS on Android 16) | Tested: everything works. |
-| Other Fire tablets on Android 14+ | Should work. Please open an issue with what you found. |
-| Fire tablets on Fire OS 7 or 8 (Android 9 or 11) | The launcher and clean-up steps work. Gestures does not install. |
+| Other Alexa tablets on Android 14+ | Should work. Please open an issue with what you found. |
+| Alexa tablets on Fire OS 7 or 8 (Android 9 or 11) | The launcher and clean-up steps work. Gestures does not install. |
 
 ## Doing it by hand
 
@@ -97,6 +104,16 @@ adb shell cmd role add-role-holder --user "$U" android.app.role.HOME app.lawncha
 adb shell pm disable-user --user "$U" com.amazon.firelauncher   # 4. once Gestures works
 ```
 
+Optional, a lighter keyboard (HeliBoard's `-release.apk` from its
+[releases](https://github.com/HeliBorg/HeliBoard/releases)):
+
+```sh
+adb install --user "$U" HeliBoard_<version>-release.apk
+adb shell ime enable --user "$U" helium314.keyboard/.latin.LatinIME
+adb shell ime set --user "$U" helium314.keyboard/.latin.LatinIME
+adb shell pm disable-user --user "$U" com.amazon.firekeyboard   # after typing works
+```
+
 ## Restoring your tablet
 
 ```sh
@@ -105,13 +122,16 @@ tools/restore.sh backup/<date>             # do it
 adb reboot
 ```
 
-It re-enables the Fire launcher, reinstalls every app removed since the backup, restores the Home
+It re-enables the Alexa launcher, reinstalls every app removed since the backup, restores the Home
 app, the lock-screen ad flags, the animation speeds and your accessibility services. Gestures
 stays installed: `adb uninstall app.gestos` removes it.
 
 No backup? `adb shell pm enable --user <U> com.amazon.firelauncher` brings the navigation back, and
 `adb shell cmd package install-existing --user <U> <package>` brings back any removed app. A
 factory reset restores everything.
+
+Switched keyboards? `adb shell pm enable --user <U> com.amazon.firekeyboard`, then pick it in
+Settings → System → Languages & input (`restore.sh` does not touch the keyboard).
 
 ## Gestures
 
@@ -130,6 +150,7 @@ hidden on the lock screen, so it never gets in the way of unlocking.
 ### Settings
 
 Settings → Accessibility → Gestures → **Settings** (there is no app icon). Changes apply at once.
+The app follows the tablet's language: English, or Spanish (where it is called **Gestos**).
 
 | Setting | Range | Default |
 |---|---|---|
@@ -147,14 +168,17 @@ Settings → Accessibility → Gestures → **Settings** (there is no app icon).
   animations between apps from non-system apps, so the capture fakes the slide and becomes the
   app's picture in recent apps. The pictures stay in memory only: never written to disk, never
   sent, gone after a restart.
+- **Notifications:** only one, when a Fire OS update has switched the Alexa launcher back on.
+- **RAM:** recent apps shows the total free memory only. Android does not let apps see how much
+  memory other apps use.
 - **No reading, no internet:** it never reads other apps' text or layout
   (`canRetrieveWindowContent="false"`) and has no internet permission.
 
 ## Questions people ask
 
 **Why not just use the launcher's own gestures?**
-On Fire tablets the system hands gesture navigation and the recent-apps screen to the Fire
-launcher. A third-party launcher cannot take that role without root, so disabling the Fire
+On Alexa tablets the system hands gesture navigation and the recent-apps screen to the Alexa
+launcher. A third-party launcher cannot take that role without root, so disabling the Alexa
 launcher leaves you with no navigation. Gestures fills that gap.
 
 **Is this the real recent-apps screen?**
@@ -164,7 +188,12 @@ picture of each one you left with a gesture and the icon for the rest.
 **Does swiping a card away close the app?**
 It removes the app from the list and from the side swipes. Since Android 14 only the system may
 stop another app, so the app itself stays in memory until Android needs the room. To really close
-a stuck app, hold its card: that opens its App info, with **Force stop**.
+a stuck or heavy app, hold its card: that opens its App info, with **Force stop**. The free RAM
+line goes up the next time you open recent apps.
+
+**Can it show how much RAM each app uses?**
+No. Since Android 10 an app only sees its own memory use. Recent apps shows the total free RAM;
+`adb shell dumpsys meminfo` on a computer lists every app.
 
 **Does the strip get in the way?**
 It takes the touches in the bottom 18 dp, even in full-screen apps. Make it thinner in the
@@ -178,8 +207,9 @@ Settings → Apps → Gestures → ⋮ → Allow restricted settings. That happe
 browser or file manager rather than adb.
 
 **Will a Fire OS update undo it?**
-It can re-enable the Fire launcher or bring apps back. Run the steps again. The backup from the
-first run still restores the original state.
+It can re-enable the Alexa launcher or the Amazon keyboard, or bring apps back. Gestures posts a
+notification with the command when the launcher is on again (apps cannot disable it themselves).
+Run the steps again. The backup from the first run still restores the original state.
 
 ## Building from source
 
@@ -194,11 +224,15 @@ ANDROID_HOME=/path/to/sdk BUILD_TOOLS=36.0.1 ./build.sh
 The APK is signed with your debug key (`~/.android/debug.keystore`, created if missing; set
 `KEYSTORE=` for another). Updates need the same key, or uninstall first.
 
+The app's texts are in `res/values/strings.xml` (English) and `res/values-es/strings.xml`
+(Spanish). For another language, copy that file to `res/values-<code>/` and translate it.
+
 | Path | What it is |
 |---|---|
 | `PROMPT.md` | The prompt for coding assistants |
 | `AGENTS.md` | Rules for coding agents working here |
 | `src/app/gestos/` | The Gestures app: service, gesture logic, settings |
+| `res/values*/strings.xml` | The app's texts, one file per language |
 | `test/GesturesTest.java` | Tests run by `build.sh` before packaging |
 | `tools/` | `backup.sh`, `restore.sh`, `install-gestures.sh` |
 | `docs/fire-tablet-setup.md` | The whole setup by hand |

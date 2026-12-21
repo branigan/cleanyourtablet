@@ -15,6 +15,8 @@ public class SettingsActivity extends Activity {
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         setTitle(R.string.app_name);
+        // For the "Amazon launcher is on again" warning (Android 13+ asks first).
+        requestPermissions(new String[] {android.Manifest.permission.POST_NOTIFICATIONS}, 0);
         float d = getResources().getDisplayMetrics().density;
         int pad = (int) (20 * d);
 
@@ -33,7 +35,7 @@ public class SettingsActivity extends Activity {
                 @Override
                 public void onProgressChanged(SeekBar b, int p, boolean fromUser) {
                     int value = item.min() + p * item.step();
-                    label.setText(item.label() + ": " + value + " " + item.unit());
+                    label.setText(getString(item.label()) + ": " + value + " " + item.unit());
                     if (fromUser) Tuning.prefs(SettingsActivity.this).edit().putInt(item.key(), value).apply();
                 }
 
@@ -44,14 +46,14 @@ public class SettingsActivity extends Activity {
                 public void onStopTrackingTouch(SeekBar b) {}
             });
             bar.setProgress((Tuning.get(this, item) - item.min()) / item.step());
-            bar.setContentDescription(item.label());
+            bar.setContentDescription(getString(item.label()));
             bars[n] = bar;
             list.addView(label);
             list.addView(bar);
         }
 
         Button reset = new Button(this);
-        reset.setText("Reset to defaults");
+        reset.setText(R.string.reset);
         reset.setOnClickListener(v -> {
             Tuning.prefs(this).edit().clear().apply();
             for (int n = 0; n < bars.length; n++) {

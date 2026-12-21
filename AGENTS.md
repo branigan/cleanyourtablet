@@ -36,11 +36,12 @@ The person's `backup/` and `shots/` are personal and listed in `.gitignore`: nev
 | Path | What it is |
 |---|---|
 | `PROMPT.md` | The prompt people paste into their agent. Safety rules live here and above. |
-| `README.md` | Front page. `docs/fire-tablet-setup.md` is the same job done by hand. |
+| `README.md`, `README.es.md` | Front page in English and Spanish: change both together. `docs/fire-tablet-setup.md` is the same job done by hand. |
 | `src/app/gestos/GestureService.java` | The accessibility service: bottom strip, gestures, slide, recent apps. |
 | `src/app/gestos/Gestures.java` | Pure gesture and history logic, no Android imports. |
 | `src/app/gestos/SettingsActivity.java`, `Tuning.java` | Settings screen and the values it stores. |
 | `test/GesturesTest.java` | Plain-Java tests, run by `build.sh` with `java -ea` before packaging. |
+| `res/values/strings.xml`, `res/values-es/strings.xml` | Every text the app shows, English and Spanish. |
 | `res/xml/accessibility_service.xml` | Service capabilities: screenshots yes, window content no. |
 | `tools/` | `backup.sh`, `restore.sh` (`DRY_RUN=1` to preview), `install-gestures.sh`. |
 
@@ -48,7 +49,9 @@ The person's `backup/` and `shots/` are personal and listed in `.gitignore`: nev
 
 - Build with `./build.sh`: SDK tools only, no Gradle. A failing assert stops the build.
 - Keep logic that can run without Android in `Gestures.java` and give it a test.
-- Keep the privacy promises in `res/values/strings.xml` and the README true: no internet
+- No user-visible text in Java: add it to `res/values/strings.xml` and `res/values-es/strings.xml`
+  in the same change.
+- Keep the privacy promises in both `strings.xml` files and both READMEs true: no internet
   permission, no window content, screenshots in memory only. A change that breaks one needs the
   description updated in the same change.
 - Test on a real tablet. `adb shell wm shell protolog enable-text WM_SHELL_TRANSITIONS` shows which
