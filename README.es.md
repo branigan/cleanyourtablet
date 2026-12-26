@@ -86,9 +86,9 @@ Gestos necesita **Android 14 o posterior** (API 34). Compruébalo con
 
 | Tablet | Estado |
 |---|---|
-| Fire HD 8, nombre en clave ATROWI (Fire OS sobre Android 16) | Probada: todo funciona. |
+| Tablet Alexa, nombre en clave ATROWI (Android 16) | Probada: todo funciona. |
 | Otras tablets Alexa con Android 14+ | Debería funcionar. Abre un issue con lo que encuentres. |
-| Tablets Alexa con Fire OS 7 u 8 (Android 9 u 11) | El launcher y la limpieza funcionan. Gestos no se instala. |
+| Tablets Fire antiguas (Fire OS 7 u 8, Android 9 u 11) | El launcher y la limpieza funcionan. Gestos no se instala. |
 
 ## A mano
 
@@ -170,7 +170,7 @@ aplican al momento.
   personalizadas entre apps que no son del sistema, así que la captura simula el deslizamiento y
   se convierte en la imagen de la app en las recientes. Las imágenes solo están en memoria: nunca
   se guardan en disco ni se envían, y desaparecen al reiniciar.
-- **Notificaciones:** solo una, cuando una actualización de Fire OS ha vuelto a activar el launcher
+- **Notificaciones:** solo una, cuando una actualización del sistema ha vuelto a activar el launcher
   de Alexa.
 - **RAM:** las recientes muestran solo la memoria libre total. Android no deja que una app vea
   cuánta memoria usan las demás.
@@ -211,7 +211,7 @@ Accesibilidad.
 Configuración → Aplicaciones → Gestos → ⋮ → Permitir ajustes restringidos. Pasa cuando el APK
 viene de un navegador o un gestor de archivos en vez de adb.
 
-**¿Una actualización de Fire OS lo deshace?**
+**¿Una actualización del sistema lo deshace?**
 Puede volver a activar el launcher de Alexa o el teclado de Amazon, o recuperar apps. Gestos
 muestra una notificación con el comando cuando el launcher vuelve a estar activo (una app no
 puede desactivarlo por sí misma). Repite los pasos. La copia de la primera vez sigue restaurando

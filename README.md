@@ -43,7 +43,7 @@ every step.
 
 | Where | What to do |
 |---|---|
-| **1. On the tablet** | Settings → Device Options → About Fire Tablet → tap **Serial number** seven times → back → Developer Options → **USB debugging** on. Plug it into the computer and keep it unlocked. |
+| **1. On the tablet** | Settings → Device Options → About Tablet → tap **Serial number** seven times → back → Developer Options → **USB debugging** on. Plug it into the computer and keep it unlocked. |
 | **2. On your computer** | `git clone https://github.com/branigan/cleanyourtablet`, open that folder in your assistant, paste [`PROMPT.md`](PROMPT.md) and fill in your tablet model. |
 | **3. Follow along** | Accept "Allow USB debugging?" on the tablet, then answer the assistant: which launcher, which apps to remove, whether to turn off the lock-screen ads. |
 
@@ -86,9 +86,9 @@ Gestures needs **Android 14 or newer** (API 34). Check yours with
 
 | Tablet | Status |
 |---|---|
-| Fire HD 8, codename ATROWI (Fire OS on Android 16) | Tested: everything works. |
+| Alexa tablet, codename ATROWI (Android 16) | Tested: everything works. |
 | Other Alexa tablets on Android 14+ | Should work. Please open an issue with what you found. |
-| Alexa tablets on Fire OS 7 or 8 (Android 9 or 11) | The launcher and clean-up steps work. Gestures does not install. |
+| Older Fire tablets (Fire OS 7 or 8, Android 9 or 11) | The launcher and clean-up steps work. Gestures does not install. |
 
 ## Doing it by hand
 
@@ -168,7 +168,7 @@ The app follows the tablet's language: English, or Spanish (where it is called *
   animations between apps from non-system apps, so the capture fakes the slide and becomes the
   app's picture in recent apps. The pictures stay in memory only: never written to disk, never
   sent, gone after a restart.
-- **Notifications:** only one, when a Fire OS update has switched the Alexa launcher back on.
+- **Notifications:** only one, when a system update has switched the Alexa launcher back on.
 - **RAM:** recent apps shows the total free memory only. Android does not let apps see how much
   memory other apps use.
 - **No reading, no internet:** it never reads other apps' text or layout
@@ -206,7 +206,7 @@ Run `tools/install-gestures.sh` again, or turn Gestures off and on in Settings �
 Settings → Apps → Gestures → ⋮ → Allow restricted settings. That happens when the APK came from a
 browser or file manager rather than adb.
 
-**Will a Fire OS update undo it?**
+**Will a system update undo it?**
 It can re-enable the Alexa launcher or the Amazon keyboard, or bring apps back. Gestures posts a
 notification with the command when the launcher is on again (apps cannot disable it themselves).
 Run the steps again. The backup from the first run still restores the original state.
